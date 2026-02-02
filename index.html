@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For You 🖤</title>
+
+<style>
+body {
+  margin:0;
+  background:url('https://cdn.discordapp.com/attachments/1429423110871842876/1467826326546284544/IMG_0144.png') center/cover fixed;
+  color:white;
+  font-family:Georgia, serif;
+  text-align:center;
+  overflow:hidden;
+}
+
+.screen {
+  display:none;
+  height:100vh;
+  width:100vw;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  background:rgba(0,0,0,0.65);
+  animation: fadeIn 1.5s ease;
+}
+
+.active { display:flex; }
+
+button {
+  padding:12px 26px;
+  background:darkred;
+  color:white;
+  border:none;
+  font-size:18px;
+  cursor:pointer;
+  margin-top:20px;
+}
+
+.character {
+  width:260px;
+  animation: float 3s infinite ease-in-out;
+  filter: drop-shadow(0 0 16px crimson);
+  margin-top:20px;
+}
+
+/* Candle flicker */
+.flame {
+  width:10px;
+  height:15px;
+  background:orange;
+  border-radius:50%;
+  animation:flicker .15s infinite alternate;
+  position:absolute;
+  top:-15px;
+}
+
+@keyframes flicker {
+  from {opacity:.6; transform:scale(1);}
+  to {opacity:1; transform:scale(1.1);}
+}
+
+.candle {
+  width:10px;
+  height:40px;
+  background:white;
+  margin:5px;
+  position:relative;
+}
+
+.hidden { display:none; }
+
+/* Floating */
+@keyframes float {
+  0% { transform:translateY(0); }
+  50% { transform:translateY(-12px); }
+  100% { transform:translateY(0); }
+}
+
+/* Fade */
+@keyframes fadeIn {
+  from {opacity:0;}
+  to {opacity:1;}
+}
+
+/* Falling roses */
+.rose {
+  position:fixed;
+  top:-50px;
+  font-size:20px;
+  animation: fall linear infinite;
+  pointer-events:none;
+}
+
+@keyframes fall {
+  to { transform: translateY(110vh) rotate(360deg); }
+}
+
+/* Gothic fog */
+.fog {
+  position:fixed;
+  width:200%;
+  height:200%;
+  background:radial-gradient(circle at center, rgba(255,0,0,0.08), transparent 70%);
+  animation: fogMove 20s infinite alternate;
+  pointer-events:none;
+}
+
+@keyframes fogMove {
+  from {transform:translate(-10%, -10%);}
+  to {transform:translate(10%, 10%);}
+}
+</style>
+</head>
+
+<body>
+
+<!-- BACKGROUND MUSIC -->
+<iframe id="music"
+  src="https://www.youtube.com/embed/3NycM9lYdRI?autoplay=1&loop=1&playlist=3NycM9lYdRI&mute=1"
+  allow="autoplay"
+  style="display:none">
+</iframe>
+
+<div class="fog"></div>
+
+<!-- SCREEN 1 -->
+<div id="welcome" class="screen active">
+  <h1 style="color:crimson;">Welcome, My Love 🦇</h1>
+  <p>Tap anywhere to begin…</p>
+</div>
+
+<!-- SCREEN 2 -->
+<div id="cakeScreen" class="screen">
+  <h2>Blow the candles 🕯️</h2>
+  <img src="https://cdn.discordapp.com/attachments/1429423110871842876/1467827436531224586/27E9B9A6-9F77-4E71-A16B-8E67B674C584.png" width="200">
+  <div style="display:flex;">
+    <div class="candle"><div class="flame"></div></div>
+    <div class="candle"><div class="flame"></div></div>
+    <div class="candle"><div class="flame"></div></div>
+  </div>
+  <button id="cutBtn" class="hidden">Cut the Cake 🔪</button>
+</div>
+
+<!-- SCREEN 3 -->
+<div id="cakeMoment" class="screen">
+  <img class="character" src="https://cdn.discordapp.com/attachments/1429423110871842876/1467826523028459661/BC84192D-3C5D-45BF-AC60-709C1D92D3B7.png">
+  <button onclick="next()">Walk with me 🌹</button>
+</div>
+
+<!-- SCREEN 4 -->
+<div id="garden" class="screen">
+  <img class="character" src="https://cdn.discordapp.com/attachments/1429423110871842876/1467827120582692894/40550E92-9D67-449C-BF27-733EE0A8DF9F.png">
+  <button onclick="next()">Take my hand</button>
+</div>
+
+<!-- SCREEN 5 -->
+<div id="lead" class="screen">
+  <img class="character" src="https://cdn.discordapp.com/attachments/1429423110871842876/1467827195308408997/C2911B3E-A835-49EA-BE78-96D46807432C.png">
+  <button onclick="next()">One last thing 💌</button>
+</div>
+
+<!-- SCREEN 6 -->
+<div id="note" class="screen">
+  <p style="max-width:520px; line-height:1.7;">
+Happy Birthday, my love.  
+<br><br>
+Every step, every breath, every heartbeat —
+leads me back to you.
+<br><br>
+I love you. Always.
+  </p>
+
+  <img src="https://cdn.discordapp.com/attachments/1429423110871842876/1467827472757424414/8EE803F4-C56C-4D5D-9510-77046A68280E.png" width="120">
+
+  <button onclick="playVoice()">Play My Voice 🎙️</button>
+  <h1 id="finalLove" class="hidden" style="color:crimson;">I Love You ❤️</h1>
+</div>
+
+<script>
+const screens = document.querySelectorAll('.screen');
+let index = 0;
+
+// Falling roses
+for(let i=0;i<25;i++){
+  let r = document.createElement("div");
+  r.className = "rose";
+  r.innerHTML = "🌹";
+  r.style.left = Math.random()*100+"vw";
+  r.style.animationDuration = 8+Math.random()*10+"s";
+  document.body.appendChild(r);
+}
+
+// Start experience + unmute music
+screens[0].onclick = ()=>{
+  screens[0].classList.remove('active');
+  screens[1].classList.add('active');
+  document.getElementById('music').src =
+    "https://www.youtube.com/embed/3NycM9lYdRI?autoplay=1&loop=1&playlist=3NycM9lYdRI";
+  startMic();
+};
+
+function next(){
+  screens[index+1].classList.remove('active');
+  index++;
+  screens[index+1]?.classList.add('active');
+}
+
+// Mic blow
+function startMic(){
+navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+  const ctx=new AudioContext();
+  const mic=ctx.createMediaStreamSource(stream);
+  const a=ctx.createAnalyser();
+  mic.connect(a);
+  const d=new Uint8Array(a.frequencyBinCount);
+  function detect(){
+    a.getByteFrequencyData(d);
+    let v=d.reduce((x,y)=>x+y)/d.length;
+    if(v>40){
+      document.querySelectorAll(".flame").forEach(f=>f.style.display="none");
+      cutBtn.classList.remove("hidden");
+    }
+    requestAnimationFrame(detect);
+  }
+  detect();
+});
+}
+
+cutBtn.onclick=()=>{
+  screens[1].classList.remove('active');
+  screens[2].classList.add('active');
+  index=1;
+};
+
+function playVoice(){
+  let a=new Audio("New Recording 88.m4a");
+  a.play();
+  finalLove.classList.remove("hidden");
+}
+</script>
+
+</body>
+</html>
